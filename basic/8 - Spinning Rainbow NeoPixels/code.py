@@ -1,22 +1,62 @@
-"""Task Overview:
-Program a spinning rainbow on the NeoPixels. Each NeoPixel should start as a different color. Then the colors should move over by one position every 0.25 seconds.
-    - When the switch is True the colors should shift clockwise
-    - When the switch is False, the colors should shift counterclockwise
-"""
 
-from adafruit_circuitplayground.express import cpx
+from adafruit_circuitplayground import cp
+import time
 
-# Setup code goes here
-# - Import libraries
-# - Set NeoPixel brightness
-# - Initialize variables
-# - Define functions
-# - And so on
+# Starting rainbow position
+offset = 0
+
+# Create a rainbow colour
+def wheel(position):
+
+    position = position % 256
+
+    if position < 85:
+
+        return (
+            255 - position * 3,
+            position * 3,
+            0
+        )
+
+    elif position < 170:
+
+        position -= 85
+
+        return (
+            0,
+            255 - position * 3,
+            position * 3
+        )
+
+    else:
+
+        position -= 170
+
+        return (
+            position * 3,
+            0,
+            255 - position * 3
+        )
+
+cp.pixels.brightness = 0.3
 
 while True:
-    # Looping code goes here
-    # - Checking for inputs
-    # - Processing data
-    # - Updating outputs
-    # - And so on
-    pass
+
+
+    if cp.switch:
+        direction = 1
+
+    else:
+        direction = -1
+
+
+    for pixel in range(10):
+
+        color_position = (pixel * 25 + offset) % 256
+
+        cp.pixels[pixel] = wheel(color_position)
+
+
+    offset = (offset + direction * 3) % 256
+
+    time.sleep(0.05)

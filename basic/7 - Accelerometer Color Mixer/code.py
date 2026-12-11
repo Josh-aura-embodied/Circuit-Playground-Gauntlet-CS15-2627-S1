@@ -1,28 +1,38 @@
-"""Task Overview:
-The Circuit Playground is continuously checking the values from the accelerometer. Map the accelerometer values to RGB values for the NeoPixels:
-    - The accelerometer has a minimum of -9.81 and a maximum of 9.81
-    - Map the values so that:
-        -9.81 -> 0
-        9.81  -> 255
-    - The different axis of the accelerometer should control different colors on the Circuit Playground NeoPixels:
-        - X -> Red
-        - Y -> Green
-        - Z -> Blue
-"""
 
-from adafruit_circuitplayground.express import cpx
+from adafruit_circuitplayground import cp
+import time
 
-# Setup code goes here
-# - Import libraries
-# - Set NeoPixel brightness
-# - Initialize variables
-# - Define functions
-# - And so on
+
+def convert_value(value):
+
+    result = int((value + 9.8) * 255 / 19.6)
+
+
+    if result < 0:
+        result = 0
+
+    if result > 255:
+        result = 255
+
+    return result
+
+cp.pixels.brightness = 0.3
 
 while True:
-    # Looping code goes here
-    # - Checking for inputs
-    # - Processing data
-    # - Updating outputs
-    # - And so on
-    pass
+
+
+    x, y, z = cp.acceleration
+
+
+    red = convert_value(x)
+    green = convert_value(y)
+    blue = convert_value(z)
+
+
+    cp.pixels.fill((red, green, blue))
+
+    print("Red:", red)
+    print("Green:", green)
+    print("Blue:", blue)
+
+    time.sleep(0.05)

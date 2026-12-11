@@ -1,26 +1,72 @@
-"""Task Overview:
-The Circuit Playground Express in continuously checking its accelerometer values. There should be a deadzone for both x and y that ranges between -1 and 1 to indicate being level on that axis.
-    - If x > 1 then pixels 5-9 should light up red
-    - If x < 1 then pixels 0-4 should light up red
-    - If y > 1 then pixels 0-2 and 7-9 should light up red
-    - If y < 1 then pixels 2-7 should light up red
-    - If the Circuit Playground is in the deadzone for both x and y, all 10 pixels should light up green
-    - If the Circuit Playground is not in the deadzone, then it should also start a tone to indicate that it is not level
-"""
 
-from adafruit_circuitplayground.express import cpx
+from adafruit_circuitplayground import cp
+import time
 
-# Setup code goes here
-# - Import libraries
-# - Set NeoPixel brightness
-# - Initialize variables
-# - Define functions
-# - And so on
+
+previous_direction = ""
+
+cp.pixels.brightness = 0.3
 
 while True:
-    # Looping code goes here
-    # - Checking for inputs
-    # - Processing data
-    # - Updating outputs
-    # - And so on
-    pass
+
+
+    x, y, z = cp.acceleration
+
+
+    direction = []
+
+    if x > 1:
+        direction.append("RIGHT")
+
+    elif x < -1:
+        direction.append("LEFT")
+
+    if y > 1:
+        direction.append("FORWARD")
+
+    elif y < -1:
+        direction.append("BACKWARD")
+
+
+    if len(direction) == 0:
+
+        current_direction = "LEVEL"
+
+        cp.pixels.fill((0, 255, 0))
+
+        frequency = 440
+
+    else:
+
+        current_direction = " ".join(direction)
+
+        cp.pixels.fill((0, 0, 0))
+
+        # Right
+        if x > 1:
+            cp.pixels[0] = (255, 0, 0)
+
+        # Left
+        elif x < -1:
+            cp.pixels[5] = (255, 0, 0)
+
+        # Forward
+        if y > 1:
+            cp.pixels[2] = (0, 0, 255)
+
+        # Backward
+        elif y < -1:
+            cp.pixels[7] = (0, 0, 255)
+
+        frequency = 600
+
+
+    if current_direction != previous_direction:
+
+        print("Board position:", current_direction)
+
+        cp.play_tone(frequency, 0.1)
+
+        previous_direction = current_direction
+
+    time.sleep(0.05)

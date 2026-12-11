@@ -1,29 +1,64 @@
-"""Task Overview:
-Whenever the user presses Button A:
-    - Increase the count by 1
-Whenever the user presses Button B:
-    - Decrease the count by 1
-While the count is positive, the count should be represented with:
-    - A yellow neopixel lit up in the ones place value
-    - A red neopixel lit up in the tens place value
-    - A blue neopixel lit up in the hundreds place value
-    - If there is overlap, the color should appear as expected when those colors are mixed (ie: red and yellow make orange, blue and red make purple, blue and yellow make green, all 3 should make white in this case)
-Do not allow the count to be negative
-"""
 
-from adafruit_circuitplayground.express import cpx
+from adafruit_circuitplayground import cp
+import time
 
-# Setup code goes here
-# - Import libraries
-# - Set NeoPixel brightness
-# - Initialize variables
-# - Define functions
-# - And so on
+
+counter = 0
+
+
+previous_a = False
+previous_b = False
+
+
+def display_digit(number, start_pixel, color):
+
+    for bit in range(4):
+
+        if number & (8 >> bit):
+            cp.pixels[start_pixel + bit] = color
+
+        else:
+            cp.pixels[start_pixel + bit] = (0, 0, 0)
+
+
+def display_counter():
+
+    tens = counter // 10
+    ones = counter % 10
+
+
+    display_digit(tens, 0, (0, 0, 255))
+
+
+    display_digit(ones, 4, (0, 255, 0))
+
+    cp.pixels[8] = (0, 0, 0)
+    cp.pixels[9] = (0, 0, 0)
+
+    print("Counter:", counter)
+
+cp.pixels.brightness = 0.3
+
+display_counter()
 
 while True:
-    # Looping code goes here
-    # - Checking for inputs
-    # - Processing data
-    # - Updating outputs
-    # - And so on
-    pass
+
+    button_a = cp.button_a
+    button_b = cp.button_b
+
+
+    if button_a and not previous_a and counter < 99:
+
+        counter += 1
+        display_counter()
+
+
+    if button_b and not previous_b and counter > 0:
+
+        counter -= 1
+        display_counter()
+
+    previous_a = button_a
+    previous_b = button_b
+
+    time.sleep(0.01)

@@ -1,33 +1,75 @@
-"""Task Overview:
-Your Circuit Playground will represent binary numbers using the NeoPixels and then print the converted value as a base 10 number to the terminal.
-    - 0 will be represented by a blank NeoPixel
-    - 1 will be represented by a white NeoPixel
-    - The Circuit Playground will start blank, waiting for input.
-Starting from pixel 0, the circuit playground will do the following:
-    - When Button A is pressed, the next NeoPixel will be a 0.
-    - When Button B is pressed, the next NeoPixel will be a 1.
-    - When all 10 values have been assigned, convert the number to base 10 and print it to the terminal
 
-If you have a binary number stored as a string, such as this:
-"1011010010"
+from adafruit_circuitplayground import cp
+import time
 
-You can convert it to a decimal value like this:
-value = int("1011010010", 2)
-"""
+# Store the entered binary digits
+bits = []
 
-from adafruit_circuitplayground.express import cpx
+# Previous button states
+previous_a = False
+previous_b = False
 
-# Setup code goes here
-# - Import libraries
-# - Set NeoPixel brightness
-# - Initialize variables
-# - Define functions
-# - And so on
+cp.pixels.brightness = 0.3
+
+# Add a binary digit
+def add_bit(bit):
+
+    # Clear the old display when starting a new number
+    if len(bits) == 0:
+        cp.pixels.fill((0, 0, 0))
+
+    # Save the new digit
+    bits.append(bit)
+
+    # Find the correct NeoPixel
+    pixel = len(bits) - 1
+
+    # Display the digit
+    if bit == 1:
+
+        cp.pixels[pixel] = (0, 255, 0)
+
+    else:
+
+        cp.pixels[pixel] = (255, 0, 0)
+
+    print("Digit", len(bits), ":", bit)
+
+    # Check if all ten digits have been entered
+    if len(bits) == 10:
+
+        decimal_number = 0
+
+        # Convert binary to decimal
+        for digit in bits:
+
+            decimal_number = decimal_number * 2 + digit
+
+        print("Binary number:", "".join(str(digit) for digit in bits))
+        print("Decimal equivalent:", decimal_number)
+
+        # Prepare for another number
+        bits.clear()
+
+        print("Enter another ten-bit number.")
 
 while True:
-    # Looping code goes here
-    # - Checking for inputs
-    # - Processing data
-    # - Updating outputs
-    # - And so on
-    pass
+
+    button_a = cp.button_a
+    button_b = cp.button_b
+
+    # Button A enters zero
+    if button_a and not previous_a and not button_b:
+
+        add_bit(0)
+
+    # Button B enters one
+    elif button_b and not previous_b and not button_a:
+
+        add_bit(1)
+
+    # Update button states
+    previous_a = button_a
+    previous_b = button_b
+
+    time.sleep(0.01)
